@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salon SEM Account QA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: senior performance lead's QA memo — direct, numeric, no fluff.
+   IDEA: an audit scorecard: the verdict first, evidence ruled underneath.
+   PICTURE: CPA-vs-target bars per campaign — the gap is the whole story.
+   COLOUR+TYPE: Thrive-style tokens (approximated; site unreachable from here): black ground, white panels, one growth green accent. Manrope.
+   LAYOUT: dark hero band with KPIs + chart, then ruled tables, priorities, plan. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f4f1,#0d0f0e);--panel:light-dark(#ffffff,#171a19);--ink:light-dark(#0d0f0e,#f1f2ee);
+ --mute:light-dark(#5b605d,#a3a9a5);--rule:light-dark(#dcdcd6,#2b302d);
+ --hero:#0d0f0e;--heroink:#f1f2ee;--accent:#00b386;--accent-ink:#00d19c;
+ --bar:light-dark(#0d0f0e,#e8eae6);--crit:#d1342f;--high:#d97a00;--med:#6b7280}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lede{color:var(--mute);margin-bottom:22px}
+.hero{background:var(--hero);color:var(--heroink)}
+.hero .lede{color:#b9bfbb}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--accent-ink);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#2b302d;margin:26px 0}
+.kpi{background:var(--hero);padding:16px 18px 16px 0}
+.kpi b{display:block;font-size:clamp(26px,3vw,38px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:14px;color:#b9bfbb}
+.kpi em{font-style:normal;color:#ff8a80;font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.chart{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px;cursor:default}
+.track{position:relative;height:22px}
+.fill{position:absolute;left:0;top:3px;bottom:3px;background:#e8eae6;border-radius:0 4px 4px 0}
+.row:hover .fill,.row:focus .fill{background:var(--accent-ink)}
+.target{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent-ink)}
+.row .v{text-align:right;font-weight:700;white-space:nowrap}
+.note{font-size:13px;color:#9aa19c;margin-top:10px}
+.tip{position:fixed;pointer-events:none;background:#fff;color:#0d0f0e;border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;z-index:9;max-width:260px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,2vw,26px)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:700;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bad{color:var(--crit);font-weight:700}.ok{color:var(--accent);font-weight:700}
+.sev{display:inline-flex;gap:6px;align-items:center;font-weight:700;white-space:nowrap;font-size:13px}
+.sev i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.Blocker i{background:var(--crit)}.High i{background:var(--high)}.Medium i{background:var(--med)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filters button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible,.row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.prio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prio .panel b.big{font-size:44px;line-height:1;color:var(--accent);display:block;margin-bottom:8px}
+.prio ul,.gaps ul{margin:8px 0 0;padding-left:18px}.prio li,.gaps li{margin-bottom:6px}
+.gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.math{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.math .eq{font-size:26px;font-weight:800;margin:6px 0}
+.alloc .row{grid-template-columns:200px minmax(0,1fr) 110px}
+.alloc .fill{background:var(--bar)}
+.alloc .row:hover .fill{background:var(--accent)}
+.talk{counter-reset:t;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.talk li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;border-top:1px solid var(--rule);padding-top:12px}
+.talk b{font-size:20px;white-space:nowrap}
+nav.scroll{display:flex;gap:18px;padding:12px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--rule);font-size:14px;font-weight:700;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--accent)}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+@media(max-width:900px){.grid2,.prio,.gaps,.math{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.row{grid-template-columns:100px minmax(0,1fr) 76px;font-size:13px}.alloc .row{grid-template-columns:120px minmax(0,1fr) 84px}.talk li{grid-template-columns:minmax(0,1fr)}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <span class="tag">Google Ads account QA · Salon booking marketplace · last 180 days</span>
+  <h1>Not launch-ready: the account is optimizing toward the wrong conversions, and every ad is missing its final URL</h1>
+  <p class="lede">B2C cost per booking runs 3–16× over the $12 target and B2B cost per trial is 20× over $150. Most of that gap comes from setup problems, not media. Fix measurement, ads and keyword hygiene first, then reallocate the $150K.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div>
+    <h3>Cost per conversion vs target, B2C campaigns</h3>
+    <div class="chart" id="cpaChart" role="list"></div>
+    <p class="note">Green line = $12 target. Even these figures look better than reality: "conversions" include Listing Views, so true cost per booking is higher.</p>
+   </div>
+   <div>
+    <h3>B2B and brand</h3>
+    <div class="chart" id="b2bChart" role="list"></div>
+    <p class="note">B2B line = $150 target. 47 trials in 180 days (about 8 a month) is too few for Target CPA to learn.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections"><a href="#perf">Performance</a><a href="#qa">QA issues</a><a href="#top3">Top 3 before launch</a><a href="#gaps">Strategic gaps</a><a href="#math">Unit economics</a><a href="#plan">Budget plan</a><a href="#talk">30-min talk track</a></nav>
+
+<section class="band" id="perf"><div class="wrap">
+ <h2>The performance data reads as a measurement problem first</h2>
+ <p class="lede">Derived from the client's 180-day export. Conversion value equals the conversion count, so no revenue is being passed.</p>
+ <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">Cost / conv.</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
+ <p class="note" style="color:var(--mute)">Total spend $956K over 180 days, about $159K a month: around 6% over the $150K monthly budget. HairCut's 23% CTR on non-brand terms is unusually high; check Search Partners traffic and the "Brand Names" keyword leaking into that non-brand campaign.</p>
+</div></section>
+
+<section class="band" id="qa" style="padding-top:0"><div class="wrap">
+ <h2>QA issues: 7 blockers would stop a clean launch</h2>
+ <div class="filters" id="filt"></div>
+ <div class="panel"><table class="stack" id="qaT"><thead><tr><th>Severity</th><th>Area</th><th>Issue</th><th>Evidence in the build</th><th>Fix</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="top3" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+ <h2>My top 3 changes before launch</h2>
+ <p class="lede">Ordered by dependency: bidding can't work without clean signals, ads can't serve without URLs, and the budget only scales once the traffic is right.</p>
+ <div class="prio" id="prio"></div>
+</div></section>
+
+<section class="band" id="gaps"><div class="wrap">
+ <h2>Strategic gaps against a two-sided marketplace</h2>
+ <p class="lede">The build treats B2B and B2C as one account with one message. They need separate measurement, budgets, keywords, copy and landing pages.</p>
+ <div class="gaps" id="gapsG"></div>
+</div></section>
+
+<section class="band" id="math" style="padding-top:0"><div class="wrap">
+ <h2>Unit economics: the B2C target needs a client conversation, the B2B target is reachable</h2>
+ <div class="math">
+  <div class="panel"><h3>B2C · $12 per booking</h3><div class="eq">$3.40 CPC ÷ $12 = 28% CVR needed</div><p>A 28% click-to-booking rate is very hard to reach on non-brand search. Realistic plan: hit $12 blended (brand plus non-brand), test cheaper long-tail service-and-city terms, and agree a non-brand target based on booking LTV (repeat bookings × commission). Then move to Target ROAS with real booking values.</p></div>
+  <div class="panel"><h3>B2B · $150 per qualified trial</h3><div class="eq">$12 CPC ÷ $150 = 8% CVR needed</div><p>8% is normal for high-intent "salon booking software" searches landing on a free-trial page. Today's 0.4% comes from website-builder keywords and copy, "free app" searches, consumer queries and no trial offer in the ads. At an assumed 30–40% trial-to-paid rate, $150 per trial is about $375–500 per paying salon. At $99 a month, that pays back in 4–5 months.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="plan" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+ <div class="grid2">
+  <div>
+   <h2>Proposed $150K monthly allocation</h2>
+   <p class="lede">Starting split for the first 30 days, then shift weekly toward the campaigns at or under target CPA.</p>
+   <div class="chart alloc" id="alloc"></div>
+  </div>
+  <div>
+   <h2>Proposed structure</h2>
+   <table><thead><tr><th>Campaign</th><th>Optimizes to</th></tr></thead><tbody>
+   <tr><td>Brand – Consumer (exact + phrase)</td><td>Appointment Booked</td></tr>
+   <tr><td>Brand – Pro ("brand pro", "sign up", "pricing")</td><td>Qualified trial</td></tr>
+   <tr><td>B2C NB – Color / Cut / Barber / Blowout / Texture, top metros with salon supply</td><td>Appointment Booked (value = commission)</td></tr>
+   <tr><td>B2B NB – Salon / Barber / Nail software, plus competitor terms</td><td>Qualified trial (offline import)</td></tr>
+   <tr><td>Test – PMax or Demand Gen B2C, B2B remarketing for trial drop-offs</td><td>Same as parent</td></tr>
+   </tbody></table>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="talk"><div class="wrap">
+ <h2>30-minute talk track</h2>
+ <ol class="talk">
+  <li><b>0–10 min</b><div><strong>QA issues.</strong> Lead with the 3 blockers that cost the most money: conversion actions (micro-conversions, an action name that doesn't exist, B2B action on brand), missing final URLs and absent ads, then keyword cross-contamination and zero negatives.</div></li>
+  <li><b>10–20 min</b><div><strong>Strategy and top 3.</strong> Separate B2B and B2C end to end; walk through the break-even CVR math; propose the allocation and the qualified-trial offline conversion import.</div></li>
+  <li><b>20–30 min</b><div><strong>Q&amp;A.</strong> Ready to discuss: Target CPA vs Max Conversions with thin data, broad match plus smart bidding guardrails, brand cannibalization tests, geo by marketplace supply, coaching the junior with a pre-launch checklist.</div></li>
+ </ol>
+</div></section>
+
+<footer class="band hero"><div class="wrap"><p style="margin:0">Prepared for an interview exercise. Data: the client export supplied in the exercise. The 30–40% trial-to-paid rate is an assumption to confirm with the client. Visual tokens approximate Thrive Digital's style.</p></div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const C=[
+ {n:'GS_NB_B2C_Hair-Coloring',s:'B2C Hair-Coloring',imp:1391460,clk:97402,cost:331167,conv:9740,is:22,lb:12,lr:66,t:12},
+ {n:'GS_NB_B2C_Barber',s:'B2C Barber',imp:1253943,clk:75237,cost:176054,conv:3009,is:30,lb:0,lr:70,t:12},
+ {n:'GS_NB_B2C_HairCut',s:'B2C HairCut',imp:335709,clk:77213,cost:300359,conv:1544,is:28,lb:22,lr:50,t:12},
+ {n:'GS_NB_B2B_Website',s:'B2B Website',imp:586005,clk:11720,cost:140641,conv:47,is:8,lb:44,lr:48,t:150},
+ {n:'GS_Branded_Mixed_Proper_Exact',s:'Brand Exact',imp:10403,clk:3433,cost:3776,conv:481,is:88,lb:0,lr:12,t:null},
+ {n:'GS_Branded_Mixed',s:'Brand Mixed',imp:20403,clk:4897,cost:4407,conv:490,is:68,lb:0,lr:32,t:null}];
+const $=s=>document.querySelector(s),usd=(v,d=0)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=v=>(v*100).toFixed(1)+'%';
+C.forEach(c=>{c.ctr=c.clk/c.imp;c.cpc=c.cost/c.clk;c.cvr=c.conv/c.clk;c.cpa=c.cost/c.conv});
+const b2c=C.slice(0,3),b2cCost=b2c.reduce((a,c)=>a+c.cost,0),b2cConv=b2c.reduce((a,c)=>a+c.conv,0),tot=C.reduce((a,c)=>a+c.cost,0);
+$('#kpis').innerHTML=[
+ [usd(tot/6/1000,0)+'K','avg. monthly spend vs $150K budget'],
+ [usd(b2cCost/b2cConv,2),'B2C blended cost / conv. · <em>4.7× the $12 target</em>'],
+ [usd(C[3].cpa,0),'B2B cost / trial · <em>20× the $150 target</em>'],
+ ['68%','Brand Mixed impression share · lost 32% to rank']
+].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+const tip=$('#tip');
+function bars(el,rows,max,target){
+ el.innerHTML=rows.map((r,i)=>`<div class="row" tabindex="0" role="listitem" data-i="${i}"><span>${r.s}</span><div class="track"><div class="fill" style="width:${Math.min(100,r.cpa/max*100)}%"></div>${target?`<div class="target" style="left:${r.t/max*100}%"></div>`:''}</div><span class="v">${usd(r.cpa,r.cpa<100?2:0)}</span></div>`).join('');
+ el.querySelectorAll('.row').forEach(row=>{const r=rows[row.dataset.i];
+  const show=e=>{tip.innerHTML=`<strong>${r.n}</strong><br>Spend ${usd(r.cost)} · ${r.conv.toLocaleString()} conv.<br>CPC ${usd(r.cpc,2)} · CVR ${pct(r.cvr)}${r.t?`<br>${(r.cpa/r.t).toFixed(1)}× target of ${usd(r.t)}`:''}`;tip.style.opacity=1;const b=row.getBoundingClientRect();tip.style.left=Math.min(innerWidth-270,(e.clientX||b.left+150)+12)+'px';tip.style.top=((e.clientY||b.top)+14)+'px'};
+  row.addEventListener('mousemove',show);row.addEventListener('focus',show);
+  row.addEventListener('mouseleave',()=>tip.style.opacity=0);row.addEventListener('blur',()=>tip.style.opacity=0)})}
+bars($('#cpaChart'),b2c,210,true);
+bars($('#b2bChart'),[C[3]],3200,true);
+$('#b2bChart').insertAdjacentHTML('beforeend','');
+const brand=[C[4],C[5]];const bd=document.createElement('div');bd.className='chart';bd.style.marginTop='18px';$('#b2bChart').after(bd);bars(bd,brand,12,false);
+$('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n">${usd(c.cpa,2)}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
+
+const Q=[
+ ['Blocker','Ads','No Final URL on any ad (all 32 RSAs)','Final URL, mobile URL, tracking template and URL suffix columns are empty','Add deep links: B2C to service + city results pages, B2B to the free-trial page. Add UTM / {lpurl} tracking template.'],
+ ['Blocker','Tracking','B2C tCPA optimizes to micro-conversions','Listing View + Appointment Booked + Paid/Appointment Confirmed are all primary. One booking can count 3×, and views are cheap, so tCPA buys views.','Primary: Appointment Booked (or Paid Confirmation). Make Listing View, Location Search and Account Sign Up secondary.'],
+ ['Blocker','Tracking','Conversion action names don\'t match tracked events','Barber and HairCut use "Appointment Confirmed" and Hair-Coloring uses "Paid Confirmed". The tracked event is "Paid Confirmation".','Map each campaign to actions that exist and fire; verify in Tag Assistant before launch.'],
+ ['Blocker','Tracking','Brand campaigns optimize only to B2B Trial Sign Up','Brand terms like "brand name app" and "brand name reviews" are mostly consumers, but the only goal is Trial Sign Up.','Split Brand into Consumer (booking goal) and Pro (trial goal).'],
+ ['Blocker','Ads','Ad groups and campaigns with no ads','No ads for Balayage, Hair Color, the full GS_NB_B2C_Hair-Type campaign (Texture, Curl, Concerns) or either brand campaign','Write RSAs for every ad group; add the Hair-Type campaign to settings.'],
+ ['Blocker','Ads','Text in the wrong field / over the character limit','The B2B 5th description sits in the Path 1 column (84 chars, limit 15). B2B Description 3 is 91 chars (limit 90).','Move to Description, trim to 90 or fewer, set real paths (/salon-software, /free-trial).'],
+ ['Blocker','Keywords','Zero negative keywords; B2B and B2C overlap','B2B has "appointment for haircut", "book hair appointments online", "apps to find barbers". B2C has "hair salon website".','Cross-negatives between B2B and B2C, plus lists for jobs, school, DIY/box dye, hairstyle ideas and free.'],
+ ['High','Keywords','Brand terms in non-brand; duplicates in brand','"Brand Names" sits in HairCut NB. "Brand Name" is both Exact and Broad in the "Exact" campaign. "brand name sign up" Phrase appears 3 times.','Negate brand in all NB campaigns; de-duplicate; keep the Exact campaign exact-only.'],
+ ['High','Keywords','Informational and off-service keywords on Broad','"latest short hair styles for ladies", "african american braided hairstyles", "toner", "rainbow hair", "men waxing", "hair school salon near me"','Pause or move to Exact with negatives. These drive the HairCut $195 CPA.'],
+ ['High','Keywords','Cannibalization between B2C campaigns','Coloring holds "pixie cut near me", "keratin", "dreadlock retwist", "hair salons near me". HairCut holds "hair highlights near me" and barber terms.','One home per query theme; add negatives so each campaign only serves its service.'],
+ ['High','Keywords','B2B targets the wrong product and low-intent searches','Mostly Broad. Leans on "custom websites" and "free scheduling app", includes generic "schedule app" and "how to create a schedule app".','Rebuild around salon / barber / nail booking software, "list my salon" and competitor terms; Phrase and Exact first.'],
+ ['High','Bidding','Target CPA with no targets and thin data','The Bid column is blank. B2B has about 8 conversions a month.','B2B: Max Conversions on qualified trials, then tCPA $150 after 30+ conv/mo. Brand: Max Clicks or tIS with a CPC cap.'],
+ ['High','Settings','Search Partners on every campaign','Networks: Search Partners + Search Network','Turn Search Partners off at launch; test later with segmented reporting.'],
+ ['High','Ads','Ad copy doesn\'t match the offer or ad group','Barber ads say "Discover Hair Salons". B2B ads only sell websites, with no 30-day free trial or $99. Typo "Professionles". Ad #2 is a copy of #1.','Service-specific B2C RSAs; B2B led by "30-Day Free Trial". Make #2 a real angle test (price vs speed).'],
+ ['Medium','Keywords','Formatting errors and typos','Leading spaces (" barbers near me"), "haor salon", "hair blesching", "carmelizing", "best babershop app", "barber shop barber shop"','Clean before upload; keep only typos with proven volume, as Exact.'],
+ ['Medium','Settings','Language and geo','B2C set to All Languages while ads are English only. US-wide targeting even where salon supply is thin; city keywords mixed into generic ad groups.','English (+ Spanish test). Use Presence-only geo, prioritize metros with listings, give geo terms their own ad groups.'],
+ ['Medium','Tracking','No conversion values','Conversion value = conversion count. B2B shows 234 value on 47 conversions.','Pass commission per booking and an LTV value per trial; enable enhanced conversions; import offline paid conversions.'],
+ ['Medium','Housekeeping','Labels and naming','Labels "2026 / 2027 / 2028 / 2029 - Ad copy #2"; "Proper_Exact" campaign contains Broad','Standardize names and labels for reporting.'],
+ ['Medium','Assets','No assets or audiences','No sitelinks, callouts, snippets, price assets or audience observation listed','Sitelinks by service, callouts ("Book in 60 sec", "Free 30-day trial"), price asset $99/mo, remarketing and Customer Match exclusions.']];
+const sevs=['All','Blocker','High','Medium'];let cur='All';
+function renderQ(){$('#qaT tbody').innerHTML=Q.filter(q=>cur==='All'||q[0]===cur).map(q=>`<tr><td><span class="sev ${q[0]}"><i></i>${q[0]}</span></td><td>${q[1]}</td><td><strong>${q[2]}</strong></td><td>${q[3]}</td><td>${q[4]}</td></tr>`).join('');
+ $('#filt').innerHTML=sevs.map(s=>`<button aria-pressed="${s===cur}" data-s="${s}">${s} (${s==='All'?Q.length:Q.filter(q=>q[0]===s).length})</button>`).join('')}
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;renderQ();document.querySelector(`#filt [data-s="${cur}"]`).focus()});
+renderQ();
+
+$('#prio').innerHTML=[
+ ['1','Fix the conversion signal','Bidding optimizes toward whatever we call a conversion. Today it is buying Listing Views.',['B2C primary = Appointment Booked; micro events secondary','Fix the non-existent "Appointment Confirmed" mapping','B2B = qualified trial (Payment Info Submitted / Listing Created) plus offline import of day-30 paid','Split brand into Consumer and Pro goals; add values']],
+ ['2','Make every ad launchable and relevant','Without final URLs nothing serves, and generic copy depresses CTR, Quality Score and CVR.',['Final URLs and deep links on all RSAs; ads for Balayage, Hair Color, Hair-Type and Brand','Fix the Path 1 overflow and 91-char description','Service-specific B2C copy; B2B copy around the 30-day free trial','15 headlines, minimal pinning, a real A/B angle']],
+ ['3','Keyword hygiene, negatives and budget','Cleaning traffic is the fastest CPA lever, then money moves to what works.',['Cross-negatives B2B↔B2C, brand negated in NB, shared negative lists','Remove informational, consumer-in-B2B and duplicate keywords','Search Partners off; brand to 90%+ IS','Cut B2B to about $25K until it hits $150; fund B2C service + metro winners']]
+].map(p=>`<div class="panel"><b class="big">${p[0]}</b><h3>${p[1]}</h3><p style="color:var(--mute);font-size:15px">${p[2]}</p><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+$('#gapsG').innerHTML=[
+ ['Measurement built for each side','Qualified-trial definition agreed with the client, offline conversion import (trial → paid at day 30), booking commission as value, enhanced conversions and consent mode, and GA4 as the cross-check.'],
+ ['Marketplace-aware geo','B2C demand only converts where salons are listed. Target metros with supply, adjust bids by market, and feed B2B acquisition into markets with thin supply.'],
+ ['Competitor and comparison capture','B2B: campaigns on competing salon booking platforms with a comparison landing page. Keep "brand vs" and "alternatives" queries defended.'],
+ ['Landing-page relevance','B2C ads should open pre-filtered results (service + city + availability). B2B needs a trial page led by the offer, $99 after 30 days, and salon proof.'],
+ ['Audiences and lifecycle','RLSA for trial-start drop-offs, Customer Match to exclude existing salons from B2B and to target lapsed bookers, and in-market beauty segments as observation.'],
+ ['Channel mix beyond Search','PMax or Demand Gen for B2C reach once conversion data is clean; app campaigns if bookings happen in-app; device and ad-schedule bias (B2C mobile and evenings, B2B desktop and business hours).']
+].map(g=>`<div class="panel"><h3>${g[0]}</h3><p style="margin:0">${g[1]}</p></div>`).join('');
+
+const A=[['B2C non-brand (5 service campaigns)',105000],['B2B non-brand + competitor',25000],['Brand – Consumer',8000],['Brand – Pro',3000],['Tests (PMax / Demand Gen / RLSA)',9000]];
+$('#alloc').innerHTML=A.map(a=>`<div class="row"><span>${a[0]}</span><div class="track"><div class="fill" style="width:${a[1]/105000*100}%"></div></div><span class="v">${usd(a[1])} · ${Math.round(a[1]/1500)}%</span></div>`).join('');
+}
+</script>
+</body>
+</html>
