@@ -49,7 +49,7 @@ p{max-width:70ch;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:700;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;white-space:nowrap}
 td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
-#perfT{font-size:13.5px}#perfT th,#perfT td{padding-inline:6px}
+#perfT{font-size:13.5px}#perfT .tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--rule)}#perfT tfoot tr:first-child td{border-top:2px solid var(--ink)}#perfT th,#perfT td{padding-inline:6px}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bad{color:var(--crit);font-weight:700}.ok{color:var(--accent);font-weight:700}
 .sev{display:inline-flex;gap:6px;align-items:center;font-weight:700;white-space:nowrap;font-size:13px}
@@ -204,6 +204,9 @@ bars($('#b2bChart'),[C[3]],3200,true);
 $('#b2bChart').insertAdjacentHTML('beforeend','');
 const brand=[C[4],C[5]];const bd=document.createElement('div');bd.className='chart';bd.style.marginTop='18px';$('#b2bChart').after(bd);bars(bd,brand,12,false);
 $('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n">${c.conv.toLocaleString('en-US')}</td><td class="n"><strong>${usd(c.cpa,2)}</strong></td><td class="n">${c.t?usd(c.t):'$12 / $150*'}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
+{const sum=(rs,lab,t)=>{const o={imp:0,clk:0,cost:0,conv:0};rs.forEach(r=>{o.imp+=r.imp;o.clk+=r.clk;o.cost+=r.cost;o.conv+=r.conv});const cpa=o.cost/o.conv;
+ return `<tr class="tot"><td>${lab}</td><td class="n">${usd(o.cost)}</td><td class="n">${pct(o.clk/o.imp)}</td><td class="n">${usd(o.cost/o.clk,2)}</td><td class="n">${pct(o.conv/o.clk)}</td><td class="n">${o.conv.toLocaleString('en-US')}</td><td class="n"><strong>${usd(cpa,2)}</strong></td><td class="n">${t?usd(t):'—'}</td><td class="n ${t?'bad':''}">${t?(cpa/t).toFixed(1)+'×':'—'}</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>`};
+ $('#perfT').insertAdjacentHTML('beforeend',`<tfoot>${sum(b2c,'Subtotal B2C (3 campaigns)',12)}${sum(C,'Total account',null)}</tfoot>`)}
 
 $('#cpaPlan').innerHTML=[
  [C[0],'$12','Max Conversions on Appointment Booked only (2–3 weeks, while history resets after the conversion change)','Switch to tCPA at the observed cost per booking, then lower it 10–15% every 2 weeks toward the target'],
