@@ -108,8 +108,11 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 <section class="band" id="perf"><div class="wrap">
  <h2>The performance data reads as a measurement problem first</h2>
  <p class="lede">Derived from the client's 180-day export. Conversion value equals the conversion count, so no revenue is being passed.</p>
- <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">Cost / conv.</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
+ <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">CPA (reported)</th><th class="n">Target CPA</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
  <p class="note" style="color:var(--mute)">Total spend $956K over 180 days, about $159K a month: around 6% over the $150K monthly budget. HairCut's 23% CTR on non-brand terms is unusually high; check Search Partners traffic and the "Brand Names" keyword leaking into that non-brand campaign.</p>
+ <p class="note" style="color:var(--mute)">* Brand has no target of its own because it mixes consumers and salons. After the split: Brand – Consumer against $12, Brand – Pro against $150. Reported CPA counts every conversion action, Listing Views included, so the real cost per booking is higher than shown.</p>
+ <h3 style="margin-top:28px">CPA at launch: what to set in each campaign</h3>
+ <div class="panel scroll"><table class="stack"><thead><tr><th>Campaign</th><th class="n">Reported CPA</th><th class="n">Client target</th><th>Bid strategy at launch</th><th>When to tighten the CPA</th></tr></thead><tbody id="cpaPlan"></tbody></table></div>
 </div></section>
 
 <section class="band" id="qa" style="padding-top:0"><div class="wrap">
@@ -199,8 +202,16 @@ bars($('#cpaChart'),b2c,210,true);
 bars($('#b2bChart'),[C[3]],3200,true);
 $('#b2bChart').insertAdjacentHTML('beforeend','');
 const brand=[C[4],C[5]];const bd=document.createElement('div');bd.className='chart';bd.style.marginTop='18px';$('#b2bChart').after(bd);bars(bd,brand,12,false);
-$('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n">${usd(c.cpa,2)}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
+$('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n"><strong>${usd(c.cpa,2)}</strong></td><td class="n">${c.t?usd(c.t):'$12 / $150*'}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
 
+$('#cpaPlan').innerHTML=[
+ [C[0],'$12','Max Conversions on Appointment Booked only (2–3 weeks, while history resets after the conversion change)','Switch to tCPA at the observed cost per booking, then lower it 10–15% every 2 weeks toward the target'],
+ [C[1],'$12','Same as Hair-Coloring','Same; pause ad groups still above 3× target after 4 weeks'],
+ [C[2],'$12','Same, after cutting the informational Broad keywords','Same; this campaign has the biggest gap, so cut traffic before lowering the target'],
+ [C[3],'$150','Max Conversions on qualified trial (only about 8 conversions a month today)','tCPA $150 once it has 30+ qualified trials a month'],
+ [C[4],'$12 / $150','Target impression share 90%+ with a max CPC cap','Watch CPA per goal after the Consumer / Pro split'],
+ [C[5],'$12 / $150','Same as Brand Exact','Same']
+].map(r=>`<tr><td>${r[0].s}</td><td class="n"><strong>${usd(r[0].cpa,2)}</strong></td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 const Q=[
  ['Blocker','Ads','No Final URL on any ad (all 32 RSAs)','Final URL, mobile URL, tracking template and URL suffix columns are empty','Add deep links: B2C to service + city results pages, B2B to the free-trial page. Add UTM / {lpurl} tracking template.'],
  ['Blocker','Tracking','B2C tCPA optimizes to micro-conversions','Listing View + Appointment Booked + Paid/Appointment Confirmed are all primary. One booking can count 3×, and views are cheap, so tCPA buys views.','Primary: Appointment Booked (or Paid Confirmation). Make Listing View, Location Search and Account Sign Up secondary.'],
