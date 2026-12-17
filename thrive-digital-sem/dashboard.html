@@ -49,6 +49,7 @@ p{max-width:70ch;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:700;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;white-space:nowrap}
 td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+#perfT{font-size:13.5px}#perfT th,#perfT td{padding-inline:6px}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bad{color:var(--crit);font-weight:700}.ok{color:var(--accent);font-weight:700}
 .sev{display:inline-flex;gap:6px;align-items:center;font-weight:700;white-space:nowrap;font-size:13px}
@@ -108,7 +109,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
 <section class="band" id="perf"><div class="wrap">
  <h2>The performance data reads as a measurement problem first</h2>
  <p class="lede">Derived from the client's 180-day export. Conversion value equals the conversion count, so no revenue is being passed.</p>
- <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">CPA (reported)</th><th class="n">Target CPA</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
+ <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">Conversions</th><th class="n">CPA (reported)</th><th class="n">Target CPA</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
  <p class="note" style="color:var(--mute)">Total spend $956K over 180 days, about $159K a month: around 6% over the $150K monthly budget. HairCut's 23% CTR on non-brand terms is unusually high; check Search Partners traffic and the "Brand Names" keyword leaking into that non-brand campaign.</p>
  <p class="note" style="color:var(--mute)">* Brand has no target of its own because it mixes consumers and salons. After the split: Brand – Consumer against $12, Brand – Pro against $150. Reported CPA counts every conversion action, Listing Views included, so the real cost per booking is higher than shown.</p>
  <h3 style="margin-top:28px">CPA at launch: what to set in each campaign</h3>
@@ -202,7 +203,7 @@ bars($('#cpaChart'),b2c,210,true);
 bars($('#b2bChart'),[C[3]],3200,true);
 $('#b2bChart').insertAdjacentHTML('beforeend','');
 const brand=[C[4],C[5]];const bd=document.createElement('div');bd.className='chart';bd.style.marginTop='18px';$('#b2bChart').after(bd);bars(bd,brand,12,false);
-$('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n"><strong>${usd(c.cpa,2)}</strong></td><td class="n">${c.t?usd(c.t):'$12 / $150*'}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
+$('#perfT tbody').innerHTML=C.map(c=>`<tr><td>${c.n}</td><td class="n">${usd(c.cost)}</td><td class="n">${pct(c.ctr)}</td><td class="n">${usd(c.cpc,2)}</td><td class="n">${pct(c.cvr)}</td><td class="n">${c.conv.toLocaleString('en-US')}</td><td class="n"><strong>${usd(c.cpa,2)}</strong></td><td class="n">${c.t?usd(c.t):'$12 / $150*'}</td><td class="n ${c.t?'bad':''}">${c.t?(c.cpa/c.t).toFixed(1)+'×':'n/a'}</td><td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td></tr>`).join('');
 
 $('#cpaPlan').innerHTML=[
  [C[0],'$12','Max Conversions on Appointment Booked only (2–3 weeks, while history resets after the conversion change)','Switch to tCPA at the observed cost per booking, then lower it 10–15% every 2 weeks toward the target'],
