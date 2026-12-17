@@ -38,7 +38,7 @@ p{max-width:72ch;margin:0 0 12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:700;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;white-space:nowrap}
 td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
-#perfT{font-size:13.5px}#perfT th,#perfT td{padding-inline:6px}
+#perfT{font-size:13.5px}#perfT th,#perfT td{padding-inline:5px}
 #perfT .tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--rule)}#perfT tfoot tr:first-child td{border-top:2px solid var(--ink)}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bad{color:var(--crit);font-weight:700}
@@ -72,7 +72,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band"><div class="wrap">
  <h2>Evidence: every campaign is over target</h2>
  <p class="lede">From the client's 180-day export. Reported CPA counts Listing Views as conversions, so the real cost per booking is higher.</p>
- <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">Conversions</th><th class="n">CPA (reported)</th><th class="n">Target CPA</th><th class="n">vs target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
+ <div class="panel scroll"><table id="perfT"><thead><tr><th>Campaign</th><th class="n">Spend</th><th class="n">CTR</th><th class="n">CPC</th><th class="n">CVR</th><th class="n">Conversions</th><th class="n">CPA (reported)</th><th class="n">Target CPA</th><th class="n">Over target</th><th class="n">Search IS</th><th class="n">Lost IS budget</th><th class="n">Lost IS rank</th></tr></thead><tbody></tbody></table></div>
  <p class="note">* Brand mixes consumers and salons: after splitting it, Brand – Consumer runs against $12 and Brand – Pro against $150.</p>
 </div></section>
 
@@ -105,14 +105,15 @@ const C=[
  {n:'GS_Branded_Mixed_Proper_Exact',imp:10403,clk:3433,cost:3776,conv:481,is:88,lb:0,lr:12,t:null},
  {n:'GS_Branded_Mixed',imp:20403,clk:4897,cost:4407,conv:490,is:68,lb:0,lr:32,t:null}];
 const $=s=>document.querySelector(s),usd=(v,d=0)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=v=>(v*100).toFixed(1)+'%';
+const over=(cpa,t)=>'+'+Math.round((cpa/t-1)*100).toLocaleString('en-US')+'%';
 const agg=rs=>{const o={imp:0,clk:0,cost:0,conv:0};rs.forEach(r=>{o.imp+=r.imp;o.clk+=r.clk;o.cost+=r.cost;o.conv+=r.conv});return o};
 const b2c=agg(C.slice(0,3)),all=agg(C);
 $('#kpis').innerHTML=[
- [usd(b2c.cost/b2c.conv,2),`B2C blended CPA · <em>${(b2c.cost/b2c.conv/12).toFixed(1)}× the $12 target</em>`],
- [usd(C[3].cost/C[3].conv,0),'B2B CPA per trial · <em>20× the $150 target</em>'],
+ [usd(b2c.cost/b2c.conv,2),`B2C blended CPA · <em>${over(b2c.cost/b2c.conv,12)} over the $12 target</em>`],
+ [usd(C[3].cost/C[3].conv,0),`B2B CPA per trial · <em>${over(C[3].cost/C[3].conv,150)} over the $150 target</em>`],
  [usd(all.cost/6/1000,0)+'K','average monthly spend vs $150K budget']
 ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
-const row=(lab,o,t,is,cls)=>{const cpa=o.cost/o.conv;return `<tr${cls?` class="${cls}"`:''}><td>${lab}</td><td class="n">${usd(o.cost)}</td><td class="n">${pct(o.clk/o.imp)}</td><td class="n">${usd(o.cost/o.clk,2)}</td><td class="n">${pct(o.conv/o.clk)}</td><td class="n">${o.conv.toLocaleString('en-US')}</td><td class="n"><strong>${usd(cpa,2)}</strong></td><td class="n">${t}</td><td class="n ${typeof t==='number'?'bad':''}">${typeof t==='number'?(cpa/t).toFixed(1)+'×':(cls?'—':'n/a')}</td>${is}</tr>`};
+const row=(lab,o,t,is,cls)=>{const cpa=o.cost/o.conv;return `<tr${cls?` class="${cls}"`:''}><td>${lab}</td><td class="n">${usd(o.cost)}</td><td class="n">${pct(o.clk/o.imp)}</td><td class="n">${usd(o.cost/o.clk,2)}</td><td class="n">${pct(o.conv/o.clk)}</td><td class="n">${o.conv.toLocaleString('en-US')}</td><td class="n"><strong>${usd(cpa,2)}</strong></td><td class="n">${t}</td><td class="n ${typeof t==='number'?'bad':''}">${typeof t==='number'?over(cpa,t):(cls?'—':'n/a')}</td>${is}</tr>`};
 $('#perfT tbody').innerHTML=C.map(c=>row(c.n,c,c.t?c.t:'$12 / $150*',`<td class="n">${c.is}%</td><td class="n ${c.lb>=20?'bad':''}">${c.lb}%</td><td class="n">${c.lr}%</td>`).replace(`<td class="n">${c.t}</td>`,`<td class="n">${usd(c.t||0)}</td>`)).join('');
 const dash='<td class="n">—</td>'.repeat(3);
 $('#perfT').insertAdjacentHTML('beforeend',`<tfoot>${row('Subtotal B2C (3 campaigns)',b2c,12,dash,'tot').replace('<td class="n">12</td>','<td class="n">$12</td>')}${row('Total account',all,'—',dash,'tot')}</tfoot>`);
@@ -134,7 +135,7 @@ $('#qaT tbody').innerHTML=Q.map(q=>`<tr><td><span class="sev ${q[0]}"><i></i>${q
 $('#gapsG').innerHTML=[
  ['Measurement per side','B2B should optimize to a qualified trial (Payment Info Submitted or Listing Created), not any sign-up, and import the day-30 paid conversion offline with a value. B2C should pass the booking commission as value.'],
  ['Targets need a reality check','B2C: $3.40 CPC ÷ $12 = 28% CVR needed, unrealistic on non-brand. Agree a blended or LTV-based target. B2B: $12 ÷ $150 = 8% CVR, reachable with the right keywords and a trial landing page.'],
- ['Budget follows performance, not the other way','B2B is losing 44% IS to budget at 20× target: fix it before funding it. Brand loses 32% IS to rank, and those are the cheapest clicks in the account.'],
+ ['Budget follows performance, not the other way','B2B is losing 44% IS to budget while running 1,895% over target: fix it before funding it. Brand loses 32% IS to rank, and those are the cheapest clicks in the account.'],
  ['Geo by marketplace supply','A B2C click only converts where salons are listed. Target metros with supply instead of the whole US.'],
  ['Offer-led B2B and relevant landing pages','B2B copy and keywords sell websites; the offer is a free listing trial. B2C ads should open pre-filtered results (service + city).']
 ].map(g=>`<div class="panel"><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('');
